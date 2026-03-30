@@ -1,699 +1,490 @@
-
-
-
 import java.io.*;
 import java.util.*;
 
-
-
-
-
-public class FantasyBachelor
-{
-
-	private static void Say(String s){
-		System.out.println("\t"+s);
-	}
-
-	private static Player makePlayer(String[] ps,HashMap<Integer, Contestant> c){
-		Player np;
-		String playerName = ps[0];
-		int playerID = Integer.parseInt(ps[1]);
-		int playerScore = Integer.parseInt(ps[2]);
-
-		np = new Player(playerName,playerID,playerScore);
-
-		if(ps.length>=4){
-			addFFs(np,c,ps[3]);
-		}
-		if(ps.length>=5){
-			addWCs(np,c,ps[4]);
-		}
-		if(ps.length>=6){
-			np.setWeeklyBonus(Integer.parseInt(ps[5])==1);
-		}
-		if(ps.length>=7){
-			np.setKisses(Integer.parseInt(ps[6]));
-		}
-
-		return np;
-	}
-
-	private static void addFFs(Player p, HashMap<Integer, Contestant> c,String s){
-
-		if(s.length()<1){return;}
-		String[] intS = s.split(";");
-		for(int i=0;i<intS.length-1;i++)
-		{
-			p.addFF(c.get(Integer.parseInt(intS[i])));
-		}
-		p.setWinner(c.get(Integer.parseInt(intS[intS.length-1])));
-
-	}
-
-	private static void addWCs(Player p, HashMap<Integer, Contestant> c, String s){
-		if(s.length()<1){return;}
-		String[] intS = s.split(";");
-		for(int i=0;i<intS.length;i++){
-				p.addWC(c.get(Integer.parseInt(intS[i])));
-			
-		}
-	}
-
-	private static void readPlayers(ArrayList<Player> players, Scanner s, HashMap<Integer, Contestant> c){
-		String nextPlayer = s.nextLine();
-		String[] playerSplit = nextPlayer.split(",");
-		Player newPlayer = makePlayer(playerSplit,c);
-		players.add(newPlayer);
-	}
-
-	private static void sortByScore(ArrayList<Player> p){
-		
-		mergeSort(p,p.size());
-	}
-
-		private static void mergeSort(ArrayList<Player> p,int s){
-			if(s<2){
-				return;
-			}
-			int mid = s/2;
-			ArrayList<Player> left = new ArrayList<>();
-			ArrayList<Player> right = new ArrayList<>();
-
-			for(int i=0;i<mid;i++){
-				left.add(p.get(i));
-			}
-			for(int i=mid;i<s;i++){
-				right.add(p.get(i));
-			}
-
-			mergeSort(left,mid);
-			mergeSort(right,s-mid);
-			merge(p,left,right,mid,s-mid);
-		}
-			private static void merge(ArrayList<Player> p, ArrayList<Player> l, ArrayList<Player> r, int left, int right){
-				int i=0, j=0,k=0;
-
-				while(i<left&& j<right)
-				{
-					if(l.get(i).getScore()>=r.get(j).getScore()){
-						p.set(k,l.get(i));
-						k++;
-						i++;
-					}
-					else{
-						p.set(k,r.get(j));
-						k++;
-						j++;
-					}
-				}
-				while(i<left){
-					p.set(k,l.get(i));
-					k++;
-					i++;
-				}
-				while(j<right){
-					p.set(k,r.get(j));
-					k++;
-					j++;
-				}
-			}
-
-
-	private static void saveContestants(File pFile, HashMap<Integer,Contestant> conts){
-		PrintWriter p=null;
-		File f = new File("ContestantTemp.txt");
-
-		try{
-			f.createNewFile();
-		}
-		catch(IOException e){
-			Say("Something went wrong");
-			System.exit(0);
-		}
-
-		try{
-			p = new PrintWriter(f);
-		}
-		catch(FileNotFoundException e){
-			Say("Temp Contestant File not found");
-			System.exit(0);
-		}
-
-		writeContestants(p,conts);
-
-		f.renameTo(pFile);
-		p.close();
-		f.delete();
-	}
-
-
-	private static void savePlayers(File pFile, ArrayList<Player> players){
-		PrintWriter p=null;
-		File f = new File("PlayerTemp.txt");
-
-		try{
-			f.createNewFile();
-		}
-		catch(IOException e)
-		{
-			Say("Something went wrong");
-			System.exit(0);
-		}
-		
-
-		try{
-			p = new PrintWriter(f);
-		}
-		catch(FileNotFoundException e)
-		{
-			Say("Temp Player File not found");
-			System.exit(0);
-		}
-
-		//write the new player data to the temp file
-		writePlayers(p, players);
-
-		//set temp file to the original, close the writer, and delete the temp
-		f.renameTo(pFile);
-		p.close();
-		f.delete();
-
-	}
-
-		private static void writePlayers(PrintWriter p, ArrayList<Player> players){
-
-			StringBuilder b;
-			for(int i=0;i<players.size();i++)
-			{
-				b = new StringBuilder();
-				b.append(players.get(i).getName()+ ",");
-				b.append(players.get(i).getID()+ ",");
-				b.append(players.get(i).getScore()+",");
-
-				for(Contestant c: players.get(i).getFF().values()){
-					b.append(c.getID()+";");
-				}
-				if(players.get(i).getWinner()!=null){
-					b.append(players.get(i).getWinner().getID());
-				}
-				
-				b.append(",");
-
-				for(Contestant c: players.get(i).getWC().values()){
-					b.append(c.getID()+";");
-				}
-
-				if(players.get(i).getWeeklyBonus()){
-					b.append(","+1);
-				}else{
-					b.append(","+0);
-				}
-				b.append(","+players.get(i).getKisses());
-
-				p.println(b.toString());
-				p.flush();
-			}
-
-		}
-
-		private static void writeContestants(PrintWriter p, HashMap<Integer,Contestant> c){
-			StringBuilder b;
-
-			for(Contestant cont:c.values()){
-				b = new StringBuilder();
-				b.append(cont.getName()+",");
-				b.append(cont.getID()+",");
-				b.append(cont.activeString());
-				p.println(b.toString());
-				p.flush();
-			}
-			
-		}
-
-	private static void readConts(HashMap<Integer,Contestant> c, Scanner s){
-		String nextCont = s.nextLine();
-		String[] contSplit = nextCont.split(",");
-		Contestant cont = makeCont(contSplit);
-
-		c.put(cont.getID(),cont);
-	}
-		private static Contestant makeCont(String[] cs){
-			Contestant nc;
-			String contName = cs[0];
-			int id = Integer.parseInt(cs[1]);
-			boolean active=false;
-
-			if(Integer.parseInt(cs[2])==0){
-				active = false;
-			}
-			else if(Integer.parseInt(cs[2])==1){
-				active = true;
-			}
-			nc = new Contestant(contName, id,active);
-
-			return nc;
-		}
-
-	private static void printMenu(int x){
-
-		switch(x){
-
-			case 0:{
-				Say("Enter the action you want to take: ");
-				Say("\t1. Enter player contestant selections (final fours)");
-				Say("\t2. Make weekly selections");
-				Say("\t3. Enter player winner selection");
-				Say("\t4. Enter a score");
-				Say("\t5. Report group date");
-				Say("\t6. Report Rose Ceremony");
-				Say("\t7. Weekly Bonus over/yes hits");
-				Say("\t8. Weekly bonus under/no hits");
-				Say("\t9. Emliminate a contestant");
-				Say("\t10. Display all players");
-				Say("\t11. Display all contestants");
-				Say("\t12. Check For Kisses");
-				Say("\t13. Exit");
-				break;
-			}
-			case 1:{
-				Say("Enter the scoring play");
-				Say("\t1. One-on-One date");
-				Say("\t2. One-on-One date, but did not recieve rose");
-				Say("\t3. 'Not Here for the right reasons'");
-				Say("\t4. Cries");
-				Say("\t5. Tells the Bachelor she's in love or falling in love with him");
-				Say("\t6. Girl gets last rose of the rose ceremony");
-				Say("\t7. Recieves a group date rose");
-				Say("\t8. Winning team of group date");
-				Say("\t9. On 2 on 1 date");
-				Say("\t10. First impression rose");
-				Say("\t11. Tries to steal the bachelor from another girl");
-				Say("\t12. Kissed the Bachelor");
-				Say("\t13. Rose recieved");
-				Say("\t14. Goes on group date");
-				Say("\t15. Reads date Card");
-				break;
-			}
-		}
-		
-	}
-
-	private static void updatePlayers(Contestant c, ArrayList<Player> p, int s,int sp){
-		
-		for(Player player:p){
-			if(player.getWinner()!=null && player.isWinner(c)){
-				Say(player.getName()+" selected "+c.getName()+" as the winner. Adding bonus");
-				if(sp==1||sp==7){
-					s+=10;
-				}else if(sp==2){
-					s-=10;
-				}else if(sp==3||sp==4||sp==5||sp==6||sp==11||sp==12||sp==13||sp==14){
-					s+=5;
-				}
-			}
-			if(player.getFF().containsValue(c)){
-				Say(player.getName()+" has "+c.getName()+" in final 4");
-				player.setScore(s);
-				Say(player.getName()+" score is now "+player.getScore());
-			}
-			if(player.getWC().containsValue(c)){
-				Say(player.getName()+" has "+c.getName()+" this week");
-				player.setScore(s);
-				Say(player.getName()+" score is now "+player.getScore());
-			}
-		}
-	}
-
-	private static void printMenu(ArrayList<Player> p){
-
-		Say("Select a Player\n");
-		for(int i=0;i<p.size();i++){
-			Say((i+1)+". "+p.get(i).toString());
-		}
-	}
-	private static void printMenu(HashMap<Integer,Contestant> c){
-		Collection<Contestant> conts = c.values();
-		Say("Select a contestant\n");
-		for(Contestant cont:conts){
-			if(cont.isActive()){
-				Say(cont.getID()+". "+cont.toString());
-			}
-		}
-
-	}
-
-	private static Player getPlayer(Scanner s, ArrayList<Player> p){
-		int x;
-		
-		Player ret;
-
-		while(true)
-		{
-			x = getInput(s);
-			if(x>0 && x<=p.size()){
-				break;
-			}
-			Say("invalid entry, try again");
-		}
-		
-
-		ret = p.get(x-1);
-
-		return ret;
-	}
-
-	
-	private static Contestant getContestant(Scanner s, HashMap<Integer,Contestant> c){
-		Contestant ret;
-		int x;
-
-		while(true)
-		{
-			x = getInput(s);
-			if(x>0 && x<=c.size()){
-				break;
-			}
-			Say("Invalid entry, try again");
-		}
-
-		ret = c.get(x);
-
-		return ret;
-	}
-
-	private static int getScoringPlay(Scanner s){
-		
-		int x=0;
-
-
-		while(true){
-			x = getInput(s);
-			if(x>0 && x<=15){
-				break;
-			}
-			Say("invalid entry, try again");
-		}
-		
-
-		return x;
-
-	}
-
-
-	private static void getWeeklyBonusInput(Player p, Scanner s){
-		Say("Enter 1 for over/yes. 0 for under/no");
-		int x=-1;
-		while(true){
-			x = getInput(s);
-			if(x==1 || x==0){
-				break;
-			}
-			Say("invalid entry, try again");
-		}
-
-		p.setWeeklyBonus(x==1);
-		
-	}
-
-	private static void weeklyBonus(ArrayList<Player> p, boolean b){
-
-		for(Player pl:p){
-			if(pl.getWeeklyBonus()==b){
-				Say("Bonus hit for "+pl.getName());
-				pl.setScore(25);
-			}
-		}
-	}
-
-	private static int getInput(Scanner s){
-		int ans=0;
-		boolean invalid =true;
-
-		while(invalid){
-			try{
-				invalid =false;
-				ans = Integer.parseInt(s.nextLine());
-			}
-			catch(NumberFormatException e){
-				Say("Entry is not a number, try again");
-				invalid = true;
-			}
-		}
-		
-
-		return ans;
-	}
-
-	private static void checkForKisses(Scoreboard s, ArrayList<Player> p){
-
-		for(Player pl:p){
-			if(pl.getKisses()==s.getKisses()){
-				Say(pl.getName()+" guessed the correct number of kisses!");
-				pl.setScore(50);
-			}
-		}
-	}
-
-	private static void setPlayerKisses(Player p,Scanner s){
-
-		int x;
-
-			Say("Enter kiss guess for "+p.getName());
-
-			while(true){
-				x=getInput(s);
-				if(x>0){
-					break;
-				}
-				Say("Invalid entry, try again");
-			}
-			p.setKisses(x);
-	}
-
-	public static void main(String[] args)
-	{
-		//declare necessary varialbles
-		File playerF;//player file
-		File contF;//contestant file
-		Scanner s =null;//for scanning files
-		Scanner input = new Scanner(System.in);//for user input
-		ArrayList<Player> players;//contains players
-		HashMap<Integer,Contestant> conts;//contains contestants
-		Scoreboard sb;//for displaying current game state and 
-		PrintWriter p;//for saving data back to files
-		Player pl;//for storing a player to be acted on
-		Contestant c;//for storing a contestant to be acted on
-
-		boolean running=true;//main loop boolean
-		int entry;//user input for main menue
-		int scoringPlay;//user input for what play was scored
-		int score;//score to be added to players
-		char keepGoing;//for looping functions
-
-		//initialize list of players and contestants
-		players = new ArrayList<>();
-		conts = new HashMap<>();
-
-		//initialize player file
-		playerF = new File("Players.txt");
-		contF = new File("contestants.txt");
-
-		//initialize scanner to contestant file
-		try{
-			s = new Scanner(contF);
-		}
-		catch(FileNotFoundException e)
-		{
-			Say("Contestant File not found");
-			System.exit(0);
-		}
-
-		//read all the lines from the contestant file
-		while(s.hasNext())
-		{
-			readConts(conts,s);
-		}
-
-		//initialize scanner to player file
-		try{
-			s = new Scanner(playerF);
-		}
-		catch(FileNotFoundException e){
-			Say("Player File Not Found");
-			System.exit(0);
-		}
-
-
-		//read all the lines form the player file
-		while(s.hasNext())
-		{
-			readPlayers(players,s,conts);
-		}
-		
-		//sort the players by score and add them to the scoreboard
-		sortByScore(players);
-		sb = new Scoreboard(players);
-		s.close();
-
-		
-		//user interaction loop
-		while(running){
-
-			
-			Say(sb.toString());
-			Say("Kisses = "+sb.getKisses());
-			printMenu(0);
-			entry = getInput(input);
-
-
-			switch(entry){
-
-				case 1:{//print menue of players, select a player, add a contestant to their list
-					printMenu(players);
-					pl = getPlayer(input,players);
-					Say(pl.toString());
-
-					for(int i=0;i<4;i++){
-						printMenu(conts);
-						c = getContestant(input,conts);
-						Say(c.toString());
-						pl.addFF(c);
-					}
-					
-					break;
-				}
-				case 2:{//make all weekly selections in one action
-					
-					for(Player play:players){
-						Say("Making Selections for "+play.getName());
-						play.clearWC();
-						for(int i=0;i<2;i++){
-							Say(play.toString());
-							printMenu(conts);
-							c = getContestant(input,conts);
-							Say(c.toString());
-							play.addWC(c);
-						}
-
-						setPlayerKisses(play,input);
-						getWeeklyBonusInput(play,input);
-					}
-					break;
-					
-				}
-				case 3:{//same thing but for winner
-					printMenu(players);
-					pl = getPlayer(input,players);
-					Say(pl.toString());
-					printMenu(conts);
-					c = getContestant(input,conts);
-					Say(c.toString());
-					pl.setWinner(c);
-					break;
-				}
-				case 4:{//print contetant list, select contestant, select a scoring play, update players who have that contestant
-					printMenu(conts);
-					c = getContestant(input,conts);
-					printMenu(1);
-					scoringPlay = getScoringPlay(input);
-					score = sb.getScore(scoringPlay);
-					updatePlayers(c,players,score,scoringPlay);
-					sortByScore(players);
-					break;
-				}
-				case 5:{
-					
-
-					while(true){
-						Say("Select contestants who are going on the group date");
-						printMenu(conts);
-						c = getContestant(input,conts);
-						score = sb.getScore(14);
-						updatePlayers(c,players,score,14);
-						sortByScore(players);
-						Say("CONTINUE? Y/N");
-						keepGoing=input.nextLine().charAt(0);
-						if(!(keepGoing=='y')){
-							break;
-						}
-					}
-					break;
-				}
-				case 6:{
-					while(true){
-						Say("Select contestants who got a rose");
-						printMenu(conts);
-						c = getContestant(input,conts);
-						c.setRose(true);
-						score = sb.getScore(13);
-						updatePlayers(c,players,score,13);
-						sortByScore(players);
-						Say("CONTINUE? Y/N");
-						keepGoing=input.nextLine().charAt(0);
-						if(!(keepGoing=='y')){
-							break;
-						}
-					}
-
-					for(Contestant contestant:conts.values()){
-						if(!contestant.getRose()){
-							Say(contestant.getName()+" did not recieve a rose and is eliminated");
-							contestant.eliminate();
-						}
-					}
-
-					for(Contestant contestant:conts.values()){
-						contestant.setRose(false);
-					}
-					break;
-				}
-				case 7:{
-					weeklyBonus(players,true);
-					break;
-				}
-				case 8:{
-					weeklyBonus(players,false);
-					break;
-				}
-				case 9:{
-					printMenu(conts);
-					c = getContestant(input,conts);
-					c.eliminate();
-					break;
-				}
-				case 10:{
-					printMenu(players);
-					break;
-				}
-				case 11:{
-					printMenu(conts);
-					break;
-				}
-				case 12:{
-					checkForKisses(sb,players);
-					break;
-				}
-				case 13:{//exit game
-					Say("Thanks for playing!");
-					running = false;
-					break;
-				}
-				default:{
-					Say("Invalid entry");
-					break;
-
-				}
-			}
-
-		}
-		
-
-		//save the player data back to the file
-		savePlayers(playerF,players);
-		saveContestants(contF,conts);
-		//saveContestants(contF,conts);
-
-		s.close();
-	}
+public class FantasyBachelor {
+
+    private static void say(String message) {
+        System.out.println("\t" + message);
+    }
+
+    private static Player makePlayer(String[] parts, HashMap<Integer, Contestant> contestants) {
+        String playerName = parts[0];
+        int playerId = Integer.parseInt(parts[1]);
+        int playerScore = Integer.parseInt(parts[2]);
+
+        Player newPlayer = new Player(playerName, playerId, playerScore);
+
+        if (parts.length >= 4) { addFinalFours(newPlayer, contestants, parts[3]); }
+        if (parts.length >= 5) { addWildcards(newPlayer, contestants, parts[4]); }
+        if (parts.length >= 6) { newPlayer.setWeeklyBonus(Integer.parseInt(parts[5]) == 1); }
+        if (parts.length >= 7) { newPlayer.setKisses(Integer.parseInt(parts[6])); }
+
+        return newPlayer;
+    }
+
+    private static void addFinalFours(Player player, HashMap<Integer, Contestant> contestants, String idList) {
+        if (idList.length() < 1) { return; }
+        String[] idStrings = idList.split(";");
+        for (int i = 0; i < idStrings.length - 1; i++) {
+            player.addFF(contestants.get(Integer.parseInt(idStrings[i])));
+        }
+        player.setWinner(contestants.get(Integer.parseInt(idStrings[idStrings.length - 1])));
+    }
+
+    private static void addWildcards(Player player, HashMap<Integer, Contestant> contestants, String idList) {
+        if (idList.length() < 1) { return; }
+        for (String id : idList.split(";")) {
+            player.addWC(contestants.get(Integer.parseInt(id)));
+        }
+    }
+
+    private static void readPlayers(ArrayList<Player> players, Scanner scanner, HashMap<Integer, Contestant> contestants) {
+        String[] parts = scanner.nextLine().split(",");
+        players.add(makePlayer(parts, contestants));
+    }
+
+    private static void sortByScore(ArrayList<Player> players) {
+        mergeSort(players, players.size());
+    }
+
+    private static void mergeSort(ArrayList<Player> players, int size) {
+        if (size < 2) { return; }
+        int mid = size / 2;
+        ArrayList<Player> left = new ArrayList<>();
+        ArrayList<Player> right = new ArrayList<>();
+
+        for (int i = 0; i < mid; i++) { left.add(players.get(i)); }
+        for (int i = mid; i < size; i++) { right.add(players.get(i)); }
+
+        mergeSort(left, mid);
+        mergeSort(right, size - mid);
+        merge(players, left, right, mid, size - mid);
+    }
+
+    private static void merge(ArrayList<Player> players, ArrayList<Player> left, ArrayList<Player> right, int leftSize, int rightSize) {
+        int i = 0, j = 0, k = 0;
+        while (i < leftSize && j < rightSize) {
+            if (left.get(i).getScore() >= right.get(j).getScore()) {
+                players.set(k++, left.get(i++));
+            } else {
+                players.set(k++, right.get(j++));
+            }
+        }
+        while (i < leftSize) { players.set(k++, left.get(i++)); }
+        while (j < rightSize) { players.set(k++, right.get(j++)); }
+    }
+
+    private static PrintWriter openTempFile(File tempFile) {
+        try {
+            tempFile.createNewFile();
+        } catch (IOException e) {
+            say("Something went wrong creating temp file");
+            System.exit(0);
+        }
+        try {
+            return new PrintWriter(tempFile);
+        } catch (FileNotFoundException e) {
+            say("Temp file not found after creation");
+            System.exit(0);
+        }
+        return null;
+    }
+
+    private static void closeTempFile(PrintWriter writer, File tempFile, File targetFile) {
+        tempFile.renameTo(targetFile);
+        writer.close();
+        tempFile.delete();
+    }
+
+    private static void saveContestants(File targetFile, HashMap<Integer, Contestant> contestants) {
+        File tempFile = new File("ContestantTemp.txt");
+        PrintWriter writer = openTempFile(tempFile);
+        writeContestants(writer, contestants);
+        closeTempFile(writer, tempFile, targetFile);
+    }
+
+    private static void savePlayers(File targetFile, ArrayList<Player> players) {
+        File tempFile = new File("PlayerTemp.txt");
+        PrintWriter writer = openTempFile(tempFile);
+        writePlayers(writer, players);
+        closeTempFile(writer, tempFile, targetFile);
+    }
+
+    private static void writePlayers(PrintWriter writer, ArrayList<Player> players) {
+        for (Player player : players) {
+            StringBuilder builder = new StringBuilder();
+            builder.append(player.getName() + ",");
+            builder.append(player.getID() + ",");
+            builder.append(player.getScore() + ",");
+
+            for (Contestant contestant : player.getFF().values()) {
+                builder.append(contestant.getID() + ";");
+            }
+            if (player.getWinner() != null) {
+                builder.append(player.getWinner().getID());
+            }
+            builder.append(",");
+
+            for (Contestant contestant : player.getWC().values()) {
+                builder.append(contestant.getID() + ";");
+            }
+
+            builder.append("," + (player.getWeeklyBonus() ? 1 : 0));
+            builder.append("," + player.getKisses());
+
+            writer.println(builder.toString());
+            writer.flush();
+        }
+    }
+
+    private static void writeContestants(PrintWriter writer, HashMap<Integer, Contestant> contestants) {
+        for (Contestant contestant : contestants.values()) {
+            StringBuilder builder = new StringBuilder();
+            builder.append(contestant.getName() + ",");
+            builder.append(contestant.getID() + ",");
+            builder.append(contestant.activeString());
+            writer.println(builder.toString());
+            writer.flush();
+        }
+    }
+
+    private static void readContestants(HashMap<Integer, Contestant> contestants, Scanner scanner) {
+        String[] parts = scanner.nextLine().split(",");
+        Contestant contestant = makeContestant(parts);
+        contestants.put(contestant.getID(), contestant);
+    }
+
+    private static Contestant makeContestant(String[] parts) {
+        String name = parts[0];
+        int id = Integer.parseInt(parts[1]);
+        boolean active = Integer.parseInt(parts[2]) == 1;
+        return new Contestant(name, id, active);
+    }
+
+    private static void loadContestants(HashMap<Integer, Contestant> contestants, File contestantFile) {
+        Scanner scanner = null;
+        try {
+            scanner = new Scanner(contestantFile);
+        } catch (FileNotFoundException e) {
+            say("Contestant file not found");
+            System.exit(0);
+        }
+        while (scanner.hasNext()) {
+            readContestants(contestants, scanner);
+        }
+        scanner.close();
+    }
+
+    private static void loadPlayers(ArrayList<Player> players, File playerFile, HashMap<Integer, Contestant> contestants) {
+        Scanner scanner = null;
+        try {
+            scanner = new Scanner(playerFile);
+        } catch (FileNotFoundException e) {
+            say("Player file not found");
+            System.exit(0);
+        }
+        while (scanner.hasNext()) {
+            readPlayers(players, scanner, contestants);
+        }
+        scanner.close();
+    }
+
+    private static void printMainMenu() {
+        say("Enter the action you want to take:");
+        say("\t1. Enter player contestant selections (final fours)");
+        say("\t2. Make weekly selections");
+        say("\t3. Enter player winner selection");
+        say("\t4. Enter a score");
+        say("\t5. Report group date");
+        say("\t6. Report rose ceremony");
+        say("\t7. Weekly bonus over/yes hits");
+        say("\t8. Weekly bonus under/no hits");
+        say("\t9. Eliminate a contestant");
+        say("\t10. Display all players");
+        say("\t11. Display all contestants");
+        say("\t12. Check for kisses");
+        say("\t13. Exit");
+    }
+
+    private static void printScoringMenu() {
+        say("Enter the scoring play:");
+        say("\t1. One-on-one date");
+        say("\t2. One-on-one date, but did not receive rose");
+        say("\t3. 'Not here for the right reasons'");
+        say("\t4. Cries");
+        say("\t5. Tells the Bachelor she's in love or falling in love with him");
+        say("\t6. Girl gets last rose of the rose ceremony");
+        say("\t7. Receives a group date rose");
+        say("\t8. Winning team of group date");
+        say("\t9. On 2-on-1 date");
+        say("\t10. First impression rose");
+        say("\t11. Tries to steal the Bachelor from another girl");
+        say("\t12. Kissed the Bachelor");
+        say("\t13. Rose received");
+        say("\t14. Goes on group date");
+        say("\t15. Reads date card");
+    }
+
+    private static void printPlayerMenu(ArrayList<Player> players) {
+        say("Select a player:");
+        for (int i = 0; i < players.size(); i++) {
+            say((i + 1) + ". " + players.get(i).toString());
+        }
+    }
+
+    private static void printContestantMenu(HashMap<Integer, Contestant> contestants) {
+        say("Select a contestant:");
+        for (Contestant contestant : contestants.values()) {
+            if (contestant.isActive()) {
+                say(contestant.getID() + ". " + contestant.toString());
+            }
+        }
+    }
+
+    private static void updatePlayers(Contestant contestant, ArrayList<Player> players, int score, int scoringPlay) {
+        for (Player player : players) {
+            if (player.getWinner() != null && player.isWinner(contestant)) {
+                say(player.getName() + " selected " + contestant.getName() + " as the winner. Adding bonus");
+                if (scoringPlay == 1 || scoringPlay == 7) {
+                    score += 10;
+                } else if (scoringPlay == 2) {
+                    score -= 10;
+                } else if (scoringPlay == 3 || scoringPlay == 4 || scoringPlay == 5 || scoringPlay == 6
+                        || scoringPlay == 11 || scoringPlay == 12 || scoringPlay == 13 || scoringPlay == 14) {
+                    score += 5;
+                }
+            }
+            if (player.getFF().containsValue(contestant)) {
+                say(player.getName() + " has " + contestant.getName() + " in final 4");
+                player.setScore(score);
+                say(player.getName() + " score is now " + player.getScore());
+            }
+            if (player.getWC().containsValue(contestant)) {
+                say(player.getName() + " has " + contestant.getName() + " this week");
+                player.setScore(score);
+                say(player.getName() + " score is now " + player.getScore());
+            }
+        }
+    }
+
+    private static Player getPlayer(Scanner scanner, ArrayList<Player> players) {
+        int selection;
+        while (true) {
+            selection = getInput(scanner);
+            if (selection > 0 && selection <= players.size()) { break; }
+            say("Invalid entry, try again");
+        }
+        return players.get(selection - 1);
+    }
+
+    private static Contestant getContestant(Scanner scanner, HashMap<Integer, Contestant> contestants) {
+        int selection;
+        while (true) {
+            selection = getInput(scanner);
+            if (contestants.containsKey(selection)) { break; }
+            say("Invalid entry. Enter a number shown in the list.");
+        }
+        return contestants.get(selection);
+    }
+
+    private static int getScoringPlay(Scanner scanner) {
+        int selection;
+        while (true) {
+            selection = getInput(scanner);
+            if (selection > 0 && selection <= 15) { break; }
+            say("Invalid entry, try again");
+        }
+        return selection;
+    }
+
+    private static void setWeeklyBonus(Player player, Scanner scanner) {
+        say("Enter 1 for over/yes, 0 for under/no");
+        int selection;
+        while (true) {
+            selection = getInput(scanner);
+            if (selection == 1 || selection == 0) { break; }
+            say("Invalid entry, try again");
+        }
+        player.setWeeklyBonus(selection == 1);
+    }
+
+    private static void applyWeeklyBonus(ArrayList<Player> players, boolean over) {
+        for (Player player : players) {
+            if (player.getWeeklyBonus() == over) {
+                say("Bonus hit for " + player.getName());
+                player.setScore(25);
+            }
+        }
+    }
+
+    private static int getInput(Scanner scanner) {
+        while (true) {
+            try {
+                return Integer.parseInt(scanner.nextLine());
+            } catch (NumberFormatException e) {
+                say("Entry is not a number, try again");
+            }
+        }
+    }
+
+    private static boolean askYesNo(Scanner scanner, String prompt) {
+        say(prompt);
+        String response = scanner.nextLine().trim().toLowerCase();
+        return response.startsWith("y");
+    }
+
+    private static void checkForKisses(Scoreboard scoreboard, ArrayList<Player> players) {
+        for (Player player : players) {
+            if (player.getKisses() == scoreboard.getKisses()) {
+                say(player.getName() + " guessed the correct number of kisses!");
+                player.setScore(50);
+            }
+        }
+    }
+
+    private static void setPlayerKisses(Player player, Scanner scanner) {
+        say("Enter kiss guess for " + player.getName());
+        int selection;
+        while (true) {
+            selection = getInput(scanner);
+            if (selection > 0) { break; }
+            say("Invalid entry, try again");
+        }
+        player.setKisses(selection);
+    }
+
+    private static void handleEnterFinalFour(Scanner scanner, ArrayList<Player> players, HashMap<Integer, Contestant> contestants) {
+        printPlayerMenu(players);
+        Player player = getPlayer(scanner, players);
+        say(player.toString());
+        for (int i = 0; i < 4; i++) {
+            printContestantMenu(contestants);
+            Contestant contestant = getContestant(scanner, contestants);
+            say(contestant.toString());
+            player.addFF(contestant);
+        }
+    }
+
+    private static void handleWeeklySelections(Scanner scanner, ArrayList<Player> players, HashMap<Integer, Contestant> contestants) {
+        for (Player player : players) {
+            say("Making selections for " + player.getName());
+            player.clearWC();
+            for (int i = 0; i < 2; i++) {
+                say(player.toString());
+                printContestantMenu(contestants);
+                Contestant contestant = getContestant(scanner, contestants);
+                say(contestant.toString());
+                player.addWC(contestant);
+            }
+            setPlayerKisses(player, scanner);
+            setWeeklyBonus(player, scanner);
+        }
+    }
+
+    private static void handleSetWinner(Scanner scanner, ArrayList<Player> players, HashMap<Integer, Contestant> contestants) {
+        printPlayerMenu(players);
+        Player player = getPlayer(scanner, players);
+        say(player.toString());
+        printContestantMenu(contestants);
+        Contestant contestant = getContestant(scanner, contestants);
+        say(contestant.toString());
+        player.setWinner(contestant);
+    }
+
+    private static void handleEnterScore(Scanner scanner, ArrayList<Player> players, HashMap<Integer, Contestant> contestants, Scoreboard scoreboard) {
+        printContestantMenu(contestants);
+        Contestant contestant = getContestant(scanner, contestants);
+        printScoringMenu();
+        int scoringPlay = getScoringPlay(scanner);
+        int score = scoreboard.getScore(scoringPlay);
+        updatePlayers(contestant, players, score, scoringPlay);
+        sortByScore(players);
+    }
+
+    private static void handleGroupDate(Scanner scanner, ArrayList<Player> players, HashMap<Integer, Contestant> contestants, Scoreboard scoreboard) {
+        while (true) {
+            say("Select contestants who are going on the group date");
+            printContestantMenu(contestants);
+            Contestant contestant = getContestant(scanner, contestants);
+            int score = scoreboard.getScore(14);
+            updatePlayers(contestant, players, score, 14);
+            sortByScore(players);
+            if (!askYesNo(scanner, "Continue? (Y/N)")) { break; }
+        }
+    }
+
+    private static void handleRoseCeremony(Scanner scanner, ArrayList<Player> players, HashMap<Integer, Contestant> contestants, Scoreboard scoreboard) {
+        while (true) {
+            say("Select contestants who got a rose");
+            printContestantMenu(contestants);
+            Contestant contestant = getContestant(scanner, contestants);
+            contestant.setRose(true);
+            int score = scoreboard.getScore(13);
+            updatePlayers(contestant, players, score, 13);
+            sortByScore(players);
+            if (!askYesNo(scanner, "Continue? (Y/N)")) { break; }
+        }
+
+        for (Contestant contestant : contestants.values()) {
+            if (!contestant.getRose()) {
+                say(contestant.getName() + " did not receive a rose and is eliminated");
+                contestant.eliminate();
+            }
+        }
+
+        for (Contestant contestant : contestants.values()) {
+            contestant.setRose(false);
+        }
+    }
+
+    private static void handleEliminate(Scanner scanner, HashMap<Integer, Contestant> contestants) {
+        printContestantMenu(contestants);
+        Contestant contestant = getContestant(scanner, contestants);
+        if (askYesNo(scanner, "Eliminate " + contestant.getName() + "? (Y/N)")) {
+            contestant.eliminate();
+        }
+    }
+
+    public static void main(String[] args) {
+        File playerFile = new File("Players.txt");
+        File contestantFile = new File("contestants.txt");
+        Scanner input = new Scanner(System.in);
+
+        ArrayList<Player> players = new ArrayList<>();
+        HashMap<Integer, Contestant> contestants = new HashMap<>();
+
+        loadContestants(contestants, contestantFile);
+        loadPlayers(players, playerFile, contestants);
+
+        sortByScore(players);
+        Scoreboard scoreboard = new Scoreboard(players);
+
+        boolean running = true;
+        while (running) {
+            say(scoreboard.toString());
+            say("Kisses = " + scoreboard.getKisses());
+            printMainMenu();
+            int choice = getInput(input);
+
+            switch (choice) {
+                case 1:  handleEnterFinalFour(input, players, contestants);             break;
+                case 2:  handleWeeklySelections(input, players, contestants);           break;
+                case 3:  handleSetWinner(input, players, contestants);                  break;
+                case 4:  handleEnterScore(input, players, contestants, scoreboard);     break;
+                case 5:  handleGroupDate(input, players, contestants, scoreboard);      break;
+                case 6:  handleRoseCeremony(input, players, contestants, scoreboard);   break;
+                case 7:  applyWeeklyBonus(players, true);                               break;
+                case 8:  applyWeeklyBonus(players, false);                              break;
+                case 9:  handleEliminate(input, contestants);                           break;
+                case 10: printPlayerMenu(players);                                      break;
+                case 11: printContestantMenu(contestants);                              break;
+                case 12: checkForKisses(scoreboard, players);                           break;
+                case 13: say("Thanks for playing!"); running = false;                   break;
+                default: say("Invalid entry");                                          break;
+            }
+        }
+
+        savePlayers(playerFile, players);
+        saveContestants(contestantFile, contestants);
+    }
 }

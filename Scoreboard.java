@@ -1,74 +1,61 @@
-
-
 import java.util.ArrayList;
 
+public class Scoreboard {
+    private static final int SCORE_ONE_ON_ONE          =  25;
+    private static final int SCORE_NO_ROSE_ONE_ON_ONE  = -35;
+    private static final int SCORE_NOT_RIGHT_REASONS   =  10;
+    private static final int SCORE_CRIES               =   5;
+    private static final int SCORE_IN_LOVE             =  10;
+    private static final int SCORE_LAST_ROSE           =  15;
+    private static final int SCORE_GROUP_DATE_ROSE     =  15;
+    private static final int SCORE_GROUP_DATE_WIN      =   5;
+    private static final int SCORE_TWO_ON_ONE          =  30;
+    private static final int SCORE_FIRST_IMPRESSION    = 100;
+    private static final int SCORE_STEALS_BACHELOR     =   5;
+    private static final int SCORE_KISS                =   5;
+    private static final int SCORE_ROSE_RECEIVED       =   5;
+    private static final int SCORE_GROUP_DATE          =   5;
+    private static final int SCORE_DATE_CARD           =   5;
 
+    private ArrayList<Player> players;
+    private int kisses;
 
-public class Scoreboard
-{
-	private ArrayList<Player> players;
-	private int kisses;
+    public Scoreboard(ArrayList<Player> players) {
+        this.players = players;
+        kisses = 0;
+    }
 
-	public Scoreboard(ArrayList<Player> p){
-		players = p;
-		kisses = 0;
-	}
+    public int getKisses() {
+        return kisses;
+    }
 
-	public int getKisses(){
-		return kisses;
-	}
+    public String toString() {
+        StringBuilder builder = new StringBuilder();
+        builder.append("--- Scoreboard ---\n\t");
+        for (int i = 0; i < players.size(); i++) {
+            builder.append((i + 1) + ". " + players.get(i).getName() + " - " + players.get(i).getScore());
+            if (i < players.size() - 1) { builder.append("\n\t"); }
+        }
+        return builder.toString();
+    }
 
-	public String toString(){
-		StringBuilder b = new StringBuilder();
-
-		for(int i=0;i<players.size();i++)
-		{
-			b.append(players.get(i).getName());
-			b.append(" "+players.get(i).getScore());
-			b.append("\n\t");
-		}
-
-		return b.toString();
-	}
-
-	public int getScore(int x){
-
-		int ret=0;
-		if(x==1){
-			ret=25;//one on one date
-		}else if(x==2){
-			ret=-35;//one on one date, but did not recieve rose
-		}else if(x==3){
-			ret=10;//"not here for the right reasons"
-		}else if(x==4){
-			ret=5;//cries
-		}else if(x==5){
-			ret=10;//tells the bachelor she's in love or falling in love with him
-		}else if(x==6){
-			ret=15;//girl gets last rose of rose ceremony
-		}else if(x==7){
-			ret=15;//recieves a group date rose
-		}else if(x==8){
-			ret=5;//winning team of group date
-		}else if(x==9){
-			ret =30;//on 2 on 1 date
-		}else if(x==10){
-			ret =100;//first impression rose
-		}else if(x==11){
-			ret = 5;//tries to steal the bachelor from another girl
-		}else if(x==12){
-			ret = 5;//kissed the bachelor
-			kisses++;
-		}else if(x==13){
-			ret = 5;//rose recieved
-		}else if(x==14){
-			ret = 5;//goes on group date
-		}else if(x==15){
-			ret = 5;//reads date card
-		}
-
-		return ret;
-	}
-
-	
+    public int getScore(int scoringPlay) {
+        int score = 0;
+        if      (scoringPlay == 1)  { score = SCORE_ONE_ON_ONE; }
+        else if (scoringPlay == 2)  { score = SCORE_NO_ROSE_ONE_ON_ONE; }
+        else if (scoringPlay == 3)  { score = SCORE_NOT_RIGHT_REASONS; }
+        else if (scoringPlay == 4)  { score = SCORE_CRIES; }
+        else if (scoringPlay == 5)  { score = SCORE_IN_LOVE; }
+        else if (scoringPlay == 6)  { score = SCORE_LAST_ROSE; }
+        else if (scoringPlay == 7)  { score = SCORE_GROUP_DATE_ROSE; }
+        else if (scoringPlay == 8)  { score = SCORE_GROUP_DATE_WIN; }
+        else if (scoringPlay == 9)  { score = SCORE_TWO_ON_ONE; }
+        else if (scoringPlay == 10) { score = SCORE_FIRST_IMPRESSION; }
+        else if (scoringPlay == 11) { score = SCORE_STEALS_BACHELOR; }
+        else if (scoringPlay == 12) { score = SCORE_KISS; kisses++; }
+        else if (scoringPlay == 13) { score = SCORE_ROSE_RECEIVED; }
+        else if (scoringPlay == 14) { score = SCORE_GROUP_DATE; }
+        else if (scoringPlay == 15) { score = SCORE_DATE_CARD; }
+        return score;
+    }
 }
