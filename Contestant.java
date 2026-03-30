@@ -1,76 +1,49 @@
+public class Contestant {
+    private String name;
+    private int id;
+    private boolean active;
+    private boolean rose;
 
+    public Contestant(String name, int id, boolean active) {
+        this.name = name;
+        this.id = id;
+        this.active = active;
+        rose = false;
+    }
 
+    public int getID() {
+        return id;
+    }
 
+    public String getName() {
+        return name;
+    }
 
+    public void eliminate() {
+        active = false;
+    }
 
+    public void activate() {
+        active = true;
+    }
 
+    public String activeString() {
+        return active ? "1" : "0";
+    }
 
+    public boolean isActive() {
+        return active;
+    }
 
+    public void setRose(boolean hasRose) {
+        rose = hasRose;
+    }
 
-public class Contestant
-{
-	private String name;
-	private Integer id;
-	private boolean active;
-	private boolean rose;
+    public boolean getRose() {
+        return rose;
+    }
 
-	public Contestant(String n, int i,boolean b)
-	{
-		name = new String(n);
-		id = i;
-		active = b;
-		rose=false;
-	}
-
-	public int getID()
-	{
-		return id;
-	}
-
-	public String getName()
-	{
-		return name;
-	}
-
-	public void eliminate(){
-		active =false;
-	}
-	public void activate(){
-		active = true;
-	}
-
-	public String activeString(){
-		if(active){
-			return "1";
-		}
-		else{
-			return "0";
-		}
-	}
-	public boolean isActive(){
-		return active;
-	}
-
-	public void setRose(boolean b){
-		rose = b;
-	}
-
-	public boolean getRose(){
-		return rose;
-	}
-
-	public String toString(){
-
-		StringBuilder b = new StringBuilder();
-
-		b.append(name);
-		if(active){
-			b.append(" (active)\n");
-		}
-		else{
-			b.append(" (inactive)\n");
-		}
-
-		return b.toString();
-	}
+    public String toString() {
+        return name + (active ? " (active)" : " (inactive)");
+    }
 }
